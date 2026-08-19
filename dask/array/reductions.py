@@ -1582,15 +1582,13 @@ def quantile(
         a = a.rechunk({ax: -1 if ax in axis else "auto" for ax in range(a.ndim)})
 
     if NUMPY_GE_200:
-        kwargs = {"weights": weights}
+        kwargs = {"weights": weights, "method": method}
     else:
-        kwargs = {}
+        kwargs = {"interpolation": interpolation}
 
     result = a.map_blocks(
         np.quantile,
         q=q,
-        method=method,
-        interpolation=interpolation,
         axis=axis,
         keepdims=keepdims,
         drop_axis=axis if not keepdims else None,
@@ -1638,15 +1636,24 @@ def _custom_quantile(
     ):
         # bail to nanquantile. Assumptions are pretty strict for now but we
         # do cover the xarray.quantile case.
-        return np.nanquantile(
-            a,
-            q,
-            axis=axis,
-            method=method,
-            interpolation=interpolation,
-            keepdims=keepdims,
-            **kwargs,
-        )
+        if NUMPY_GE_200:
+            return np.nanquantile(
+                a,
+                q,
+                axis=axis,
+                method=method,
+                keepdims=keepdims,
+                **kwargs,
+            )
+        else:
+            return np.nanquantile(
+                a,
+                q,
+                axis=axis,
+                interpolation=interpolation,
+                keepdims=keepdims,
+                **kwargs,
+            )
     # nanquantile in NumPy is pretty slow if the quantile axis is slow because
     # each quantile has overhead.
     # This method works around this by calculating the quantile manually.
@@ -1744,14 +1751,16 @@ def nanquantile(
         kwargs = {"quantiles": q}
     else:
         func = _custom_quantile
+        # Always pass method to _custom_quantile so it can determine whether to bail out
         kwargs = {
             "q": q,
             "method": method,
-            "interpolation": interpolation,
             "keepdims": keepdims,
         }
         if NUMPY_GE_200:
             kwargs.update({"weights": weights})
+        else:
+            kwargs.update({"interpolation": interpolation})
 
     result = a.map_blocks(
         func,

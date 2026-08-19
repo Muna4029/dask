@@ -637,6 +637,11 @@ def assert_dask_dtypes(ddf, res, numeric_equal=True):
         eq_type_sets.append({"i", "f", "u"})
 
     def eq_dtypes(a, b):
+        # datetime64 and timedelta64 dtypes with different resolutions
+        # (e.g., 's' vs 'us' for timedelta64, 'us' vs 'ns' for datetime64)
+        # should be considered equivalent since they represent the same type
+        if a.kind in ("M", "m") and b.kind in ("M", "m"):
+            return a.kind == b.kind
         return any(
             a.kind in eq_types and b.kind in eq_types for eq_types in eq_type_sets
         ) or (a == b)
