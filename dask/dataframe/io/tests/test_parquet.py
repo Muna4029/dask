@@ -2171,7 +2171,7 @@ def test_split_row_groups_int_aggregate_files(tmpdir, engine, split_row_groups):
             [("c", "!=", "a")],
             lambda x: x[x["c"] != "a"],
             13,
-            marks=pytest.mark.xfail_with_pyarrow_strings,
+            marks=[pytest.mark.xfail_with_pyarrow_strings],
         ),
         ([("c", "==", "a")], lambda x: x[x["c"] == "a"], 2),
     ],
