@@ -25,7 +25,7 @@ dependencies:
   # Optional dependencies
   - mimesis
   - numpy>=2
-  - pandas
+  - pandas<4
   - numba
   - numbagg  # only here to test others with numpy
   - flask

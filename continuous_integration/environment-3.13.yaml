@@ -24,7 +24,7 @@ dependencies:
   # Optional dependencies
   - mimesis
   - numpy>=2.2  # only tested here
-  - pandas
+  - pandas<4
   #- numba  # not available for py 13
   - flask
   - h5py
