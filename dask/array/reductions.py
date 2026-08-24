@@ -1636,24 +1636,14 @@ def _custom_quantile(
     ):
         # bail to nanquantile. Assumptions are pretty strict for now but we
         # do cover the xarray.quantile case.
-        if NUMPY_GE_200:
-            return np.nanquantile(
-                a,
-                q,
-                axis=axis,
-                method=method,
-                keepdims=keepdims,
-                **kwargs,
-            )
-        else:
-            return np.nanquantile(
-                a,
-                q,
-                axis=axis,
-                interpolation=interpolation,
-                keepdims=keepdims,
-                **kwargs,
-            )
+        return np.nanquantile(
+            a,
+            q,
+            axis=axis,
+            method=method,
+            keepdims=keepdims,
+            **kwargs,
+        )
     # nanquantile in NumPy is pretty slow if the quantile axis is slow because
     # each quantile has overhead.
     # This method works around this by calculating the quantile manually.
@@ -1721,6 +1711,9 @@ def nanquantile(
     This works by automatically chunking the reduced axes to a single chunk
     and then calling ``numpy.nanquantile`` function across the remaining dimensions
     """
+    if interpolation is not None:
+        method = interpolation
+
     if axis is None:
         if builtins.any(n_blocks > 1 for n_blocks in a.numblocks):
             raise NotImplementedError(
