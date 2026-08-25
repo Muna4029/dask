@@ -47,7 +47,7 @@ dependencies:
   # other -- IO
   - boto3
   - botocore
-  - bokeh
+  - bokeh<3.10
   - bottleneck
   - httpretty
   - aiohttp
