@@ -2235,11 +2235,12 @@ def get_default_shuffle_method() -> str:
         return "disk"
 
     try:
-        from dask.dataframe._compat import PYARROW_GE_1500
+        from distributed.shuffle import check_minimal_arrow_version
 
-        return "p2p" if PYARROW_GE_1500 else "tasks"
-    except ImportError:
+        check_minimal_arrow_version()
+    except ModuleNotFoundError:
         return "tasks"
+    return "p2p"
 
 
 def get_meta_library(like):
